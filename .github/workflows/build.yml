@@ -21,7 +21,8 @@ jobs:
 
       - name: Clone Plugin-SDK
         run: |
-          git clone --depth 1 https://github.com C:\plugin-sdk
+          $repo = "DK22Pac/plugin-sdk.git"
+          git clone --depth 1 "https://github.com" C:\plugin-sdk
           echo "PLUGIN_SDK_DIR=C:\plugin-sdk" >> $env:GITHUB_ENV
 
       - name: Build Plugin-SDK (GTASA Release)
