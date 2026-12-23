@@ -30,7 +30,7 @@ jobs:
 
       - name: Build Stealth Remastered
         env:
-          CL: /IC:\plugin-sdk\shared\dxsdk
+          CL: /IC:\plugin-sdk\shared\dxsdk /IC:\plugin-sdk\plugin_sa\game_sa\enums /IC:\plugin-sdk\plugin_sa\game_sa\rw
           LINK: /LIBPATH:C:\plugin-sdk\shared\dxsdk
         run: msbuild "Stealth Remastered.sln" /m /p:Configuration="GTASA Release" /p:Platform=x86 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /p:OutDir=${{ github.workspace }}\output\
 
