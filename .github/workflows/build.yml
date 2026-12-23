@@ -28,6 +28,16 @@ jobs:
       - name: Build Plugin-SDK
         run: msbuild C:\plugin-sdk\plugin_sa\Plugin_SA.vcxproj /m /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
 
+      - name: Rename old vector fields
+        run: |
+          Get-ChildItem "Stealth Remastered" -Recurse -Include *.cpp,*.h | ForEach-Object {
+            $text = Get-Content $_.FullName -Raw
+            $text = $text -creplace '(\.|->)fX\b', '$1x'
+            $text = $text -creplace '(\.|->)fY\b', '$1y'
+            $text = $text -creplace '(\.|->)fZ\b', '$1z'
+            Set-Content $_.FullName $text -NoNewline
+          }   
+      
       - name: Build Stealth Remastered
         env:
           CL: /DRW /IC:\plugin-sdk\shared\dxsdk /IC:\plugin-sdk\plugin_sa\game_sa\enums /IC:\plugin-sdk\plugin_sa\game_sa\rw
