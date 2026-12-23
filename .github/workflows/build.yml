@@ -26,19 +26,17 @@ jobs:
         run: C:\plugin-sdk\tools\premake\premake5.exe vs2022 --file=C:\plugin-sdk\tools\premake\premake5.lua
 
       - name: Build Plugin-SDK
-        run: msbuild C:\plugin-sdk\plugin_sa\Plugin_SA.vcxproj /m /p:Configuration="GTASA Release" /p:Platform=x86 /p:PlatformToolset=v143
+        run: msbuild C:\plugin-sdk\plugin_sa\Plugin_SA.vcxproj /m /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
 
       - name: Build Stealth Remastered
         env:
-          INCLUDE: C:\plugin-sdk\shared\dxsdk;C:\plugin-sdk\plugin_sa;C:\plugin-sdk\plugin_sa\game_sa;C:\plugin-sdk\plugin_sa\game_sa\enums;C:\plugin-sdk\plugin_sa\game_sa\rw;C:\plugin-sdk\shared;C:\plugin-sdk\shared\game
-          LIB: C:\plugin-sdk\shared\dxsdk;C:\plugin-sdk\output\lib
+          CL: /DRW /IC:\plugin-sdk\shared\dxsdk /IC:\plugin-sdk\plugin_sa\game_sa\enums /IC:\plugin-sdk\plugin_sa\game_sa\rw
+          LINK: /LIBPATH:C:\plugin-sdk\shared\dxsdk /LIBPATH:C:\plugin-sdk\output\lib
         run: msbuild "Stealth Remastered.sln" /m /p:Configuration="GTASA Release" /p:Platform=x86 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /p:OutDir=${{ github.workspace }}\output\
 
       - name: Upload ASI
         uses: actions/upload-artifact@v4
         with:
           name: Stealth-Clean-Build
-          path: |
-            output/*.asi
-            output/*.dll
+          path: output/*.asi
           if-no-files-found: error
