@@ -1,0 +1,44 @@
+name: Build Stealth ASI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout Stealth
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install DirectX SDK via Chocolatey
+        run: choco install directx-sdk -y --no-progress
+
+      - name: Clone Plugin-SDK
+        run: |
+          git clone --depth 1 https://github.com C:\plugin-sdk
+          echo "PLUGIN_SDK_DIR=C:\plugin-sdk" >> $env:GITHUB_ENV
+
+      - name: Build Plugin-SDK (GTASA Release)
+        run: |
+          msbuild "C:\plugin-sdk\plugin_sa\plugin_sa.vcxproj" /p:Configuration="GTASA Release" /p:Platform=x86 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
+
+      - name: Build Stealth Remastered
+        env:
+          INCLUDE: C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Include;C:\plugin-sdk\plugin_sa;C:\plugin-sdk\plugin_sa\game_sa;C:\plugin-sdk\shared;C:\plugin-sdk\shared\game
+          LIB: C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Lib\x86;C:\plugin-sdk\output\lib
+        run: |
+          msbuild "Stealth Remastered.sln" /p:Configuration="GTASA Release" /p:Platform=x86 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
+
+      - name: Upload Compiled ASI/DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stealth-Clean-Build
+          path: |
+            **\*.asi
+            **\*.dll
